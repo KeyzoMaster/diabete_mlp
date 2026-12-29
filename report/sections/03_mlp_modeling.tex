@@ -2,19 +2,19 @@
 \label{sec:mlp}
 
 \subsection{Formalisation mathématique et justifications architecturales}
-Un PMC réalise une succession de transformations affines suivies de non-linéarités. Pour un patient représenté par son vecteur d'entrée prétraité $\mathbf{x} \in \mathbb{R}^{15}$, chaque couche cachée $l \in \{1, \dots, L\}$ de largeur $n_l$ (avec $n_0 = 15$) calcule :
+Un PMC réalise une succession de transformations linéaires (sommes pondérées avec biais) suivies d'activations non linéaires. Pour un patient représenté par son vecteur d'entrée prétraité $\mathbf{x} \in \mathbb{R}^{15}$, chaque couche cachée $l \in \{1, \dots, L\}$ de largeur $n_l$ (avec $n_0 = 15$) calcule :
 \begin{equation}
     \mathbf{z}^{(l)} = \mathbf{W}^{(l)} \mathbf{a}^{(l-1)} + \mathbf{b}^{(l)}, \qquad \mathbf{a}^{(l)} = \phi\big(\mathbf{z}^{(l)}\big), \qquad \mathbf{a}^{(0)} = \mathbf{x},
 \end{equation}
 où :
 \begin{itemize}[leftmargin=1.5em, itemsep=1pt, topsep=3pt]
     \item $\mathbf{a}^{(l-1)} \in \mathbb{R}^{n_{l-1}}$ est le vecteur issu de la couche précédente (avec $\mathbf{a}^{(0)} = \mathbf{x}$ en entrée) ;
-    \item $\mathbf{W}^{(l)} \in \mathbb{R}^{n_l \times n_{l-1}}$ est la matrice des poids synaptiques reliant la couche $l-1$ à la couche $l$ ;
+    \item $\mathbf{W}^{(l)} \in \mathbb{R}^{n_l \times n_{l-1}}$ est la matrice des poids reliant la couche $l-1$ à la couche $l$ ;
     \item $\mathbf{b}^{(l)} \in \mathbb{R}^{n_l}$ est le vecteur des biais de la couche $l$ ;
     \item $\mathbf{z}^{(l)} \in \mathbb{R}^{n_l}$ est le vecteur des scores linéaires (pré-activations) avant non-linéarité ;
-    \item $\phi$ est la fonction d'activation non linéaire, appliquée séparément à chaque coordonnée de $\mathbf{z}^{(l)}$ pour produire le vecteur d'activations $\mathbf{a}^{(l)} \in \mathbb{R}^{n_l}$.
+    \item $\phi$ est la fonction d'activation non linéaire, appliquée à chaque neurone de $\mathbf{z}^{(l)}$ pour produire le vecteur d'activations $\mathbf{a}^{(l)} \in \mathbb{R}^{n_l}$.
 \end{itemize}
-Durant l'entraînement uniquement, un masquage stochastique par Dropout (mettant à zéro chaque coordonnée de $\mathbf{a}^{(l)}$ avec probabilité $p$ et multipliant les coordonnées conservées par $(1-p)^{-1}$ afin de préserver la moyenne en évaluation) est appliqué après l'activation. Enfin, la couche de sortie calcule un score linéaire brut (logit) scalaire $z = \mathbf{w}_{\text{out}}^{\top} \mathbf{a}^{(L)} + b_{\text{out}} \in \mathbb{R}$ (où $\mathbf{w}_{\text{out}} \in \mathbb{R}^{n_L}$ désigne les poids de sortie et $b_{\text{out}} \in \mathbb{R}$ le biais scalaire), converti en probabilité estimée par la fonction sigmoïde $\hat{p} = \sigma(z) = \frac{1}{1 + e^{-z}} \in (0, 1)$.
+Durant l'entraînement uniquement, un \textbf{Dropout} désactive aléatoirement chaque neurone de $\mathbf{a}^{(l)}$ avec une probabilité $p$ après l'activation afin de limiter le surapprentissage. Enfin, la couche de sortie calcule le logit $z = \mathbf{w}_{\text{out}}^{\top} \mathbf{a}^{(L)} + b_{\text{out}}$ (à partir des poids et du biais de sortie), converti en probabilité par la fonction sigmoïde $\hat{p} = \sigma(z) = \frac{1}{1 + e^{-z}} \in (0, 1)$.
 
 \begin{figure}[H]
 \centering
