@@ -14,8 +14,8 @@ Le jeu de données étudié (\textit{Diabetes Prediction Dataset}, publié sur K
 \midrule
 Sexe (\textit{gender}) & Catégorielle & Sexe du patient (Femme, Homme, Autre) $\rightarrow$ encodage One-Hot (3 colonnes). \\
 Historique tabagique (\textit{smoking\_history}) & Catégorielle & Comportement tabagique (6 modalités incluant l'absence d'information) $\rightarrow$ encodage One-Hot (6 colonnes). \\
-Âge (\textit{age}) & Numérique & Âge en années $[0{,}08\,;\,100]$ $\rightarrow$ standardisation centrée-réduite. \\
-IMC (\textit{bmi}) & Numérique & Indice de masse corporelle $[10\,;\,95{,}69]$ $\rightarrow$ standardisation centrée-réduite. \\
+Âge (\textit{age}) & Numérique & Âge en années $[0{,}08\,;\,80]$ $\rightarrow$ standardisation centrée-réduite. \\
+IMC (\textit{bmi}) & Numérique & Indice de masse corporelle $[10{,}01\,;\,95{,}69]$ $\rightarrow$ standardisation centrée-réduite. \\
 HbA1c (\textit{HbA1c\_level}) & Numérique & Taux d'hémoglobine glyquée (\%) $[3{,}5\,;\,9{,}0]$ $\rightarrow$ standardisation centrée-réduite. \\
 Glycémie (\textit{blood\_glucose\_level}) & Numérique & Glycémie sanguine (mg/dL) $[80\,;\,300]$ $\rightarrow$ standardisation centrée-réduite. \\
 Hypertension (\textit{hypertension}) & Binaire & Antécédent d'hypertension $\{0, 1\}$ $\rightarrow$ conservée en l'état. \\
@@ -98,7 +98,7 @@ Les 15 variables transformées résultantes (4 numériques standardisées, 2 bin
     mat/.style={rectangle, rounded corners=4pt, draw=teal!65!black, fill=teal!7, align=center, font=\footnotesize, inner sep=5pt, minimum height=0.85cm},
     arr/.style={-{Stealth[length=2.2mm]}, thick, draw=black!75}
 ]
-    \node[box] (val) {\textbf{Validation} (14\,422)\\Transformation seule};
+    \node[box] (val) {\textbf{Validation} (14\,422)\\Sélection et seuil $\tau$};
     \node[box, left=0.85cm of val] (train) {\textbf{Entraînement} (67\,302)\\Ajustement $\mu, \sigma$ uniquement ici};
     \node[warn, right=0.85cm of val] (test) {\textbf{Test} (14\,422)\\Isolé jusqu'à l'évaluation finale};
 
@@ -118,9 +118,9 @@ Les 15 variables transformées résultantes (4 numériques standardisées, 2 bin
     \draw[arr] (split) -- (test.north);
     \draw[arr] (train) -- (prep);
     \draw[arr] (prep) -- (xtrain);
-    \draw[arr, dashed] (prep.east) -- (xval.west);
+    \draw[arr, dashed] (prep.east) -- ++(0.3,0) coordinate (split_prep) -- (xval.west);
     \draw[arr] (val) -- (xval);
-    \draw[arr, dashed] (prep.east) -- ++(0.3,0) -- ++(0,-0.75) -| (xtest.south);
+    \draw[arr, dashed] (split_prep) -- ++(0,-0.78) -| node[pos=0.25, below=2pt, font=\scriptsize\itshape, text=black!80] {Transformation seule (sans ajustement)} (xtest.south);
     \draw[arr] (test) -- (xtest);
 \end{tikzpicture}%
 }

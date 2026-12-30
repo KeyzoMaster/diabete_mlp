@@ -192,7 +192,7 @@ PMC-XXS (16,) & Leaky ReLU (Dropout 0,00) & 273 & 79 / 80 & 0,8371 & 0,7591 & 0,
 \paragraph{Validation multi-graines et sensibilité aux hyperparamètres d'optimisation.}
 Afin de vérifier que le choix de \textbf{PMC-S (32, 16)} ne dépend pas d'une initialisation aléatoire particulière ni d'un réglage sous-optimal du plafond d'époques ou du taux d'apprentissage, une étude complémentaire a été menée sur 3 graines aléatoires distinctes (Tableau~\ref{tab:multiseed}) en testant l'élargissement du plafond ($80 \rightarrow 120$ époques, patience $10 \rightarrow 12$) ainsi que deux stratégies de décroissance du taux d'apprentissage (réduction adaptative par plateau de facteur $0{,}5$ après 4 époques sans amélioration, et décroissance cosinusoïdale).
 
-Les écarts observés sur \textbf{PMC-S (32, 16)} sont négligeables : la PR-AUC moyenne reste identique ($0{,}8703$ contre $0{,}8701$) et le gain sur le score $F_1$ atteint au plus $+0{,}0014$ (dans la marge de variance), tout en réduisant légèrement l'écart-type inter-graines. En revanche, cette expérience confirme rigoureusement deux résultats clés : d'une part, \textbf{PMC-XS (16, 8)} présente une variance 4 à 6 fois plus élevée ($\text{PR-AUC} = 0{,}8684 \pm 0{,}0042$, $F_1 = 0{,}7941 \pm 0{,}0059$), prouvant que son score sur une graine unique était optimiste ; d'autre part, \textbf{PMC-M (64, 32)} ($0{,}8704 \pm 0{,}0007$) n'apporte aucun gain significatif malgré trois fois plus de paramètres. La configuration simple à taux fixe de la Phase 2 est donc maintenue.
+Les écarts observés sur \textbf{PMC-S (32, 16)} sont négligeables : la PR-AUC moyenne reste quasi identique ($0{,}8700$ contre $0{,}8701$) et le gain sur le score $F_1$ atteint au plus $+0{,}0023$ (dans la marge de variance), tout en réduisant l'écart-type inter-graines. En revanche, cette expérience confirme rigoureusement deux résultats clés : d'une part, \textbf{PMC-XS (16, 8)} présente une variance 4 à 6 fois plus élevée ($\text{PR-AUC} = 0{,}8684 \pm 0{,}0042$, $F_1 = 0{,}7941 \pm 0{,}0059$), prouvant que son score sur une graine unique était optimiste ; d'autre part, \textbf{PMC-M (64, 32)} ($0{,}8704 \pm 0{,}0007$) n'apporte aucun gain significatif malgré trois fois plus de paramètres. La configuration simple à taux fixe de la Phase 2 est donc maintenue.
 
 \begin{table}[H]
 \centering
@@ -205,7 +205,7 @@ Les écarts observés sur \textbf{PMC-S (32, 16)} sont négligeables : la PR-AUC
 \toprule
 \textbf{Configuration (3 graines aléatoires)} & \textbf{PR-AUC (moy. $\pm$ éc.-type)} & \textbf{Score $F_1$ (moy. $\pm$ éc.-type)} & \textbf{Rappel moy.} & \textbf{Précision moy.} \\
 \midrule
-\textbf{PMC-S (32, 16) référence} (plafond 80, taux fixe) & $\mathbf{0{,}8703 \pm 0{,}0010}$ & $0{,}7983 \pm 0{,}0033$ & 0,6923 & 0,9426 \\
+\textbf{PMC-S (32, 16) référence} (plafond 80, taux fixe) & $0{,}8700 \pm 0{,}0012$ & $0{,}7974 \pm 0{,}0033$ & 0,6973 & 0,9314 \\
 PMC-S (32, 16) plafond élargi (plafond 120, taux fixe) & $0{,}8701 \pm 0{,}0012$ & $0{,}7993 \pm 0{,}0019$ & 0,6905 & 0,9490 \\
 PMC-S (32, 16) réduction par plateau (plafond 120) & $0{,}8701 \pm 0{,}0010$ & $\mathbf{0{,}7997 \pm 0{,}0009}$ & 0,6905 & 0,9501 \\
 PMC-S (32, 16) décroissance cosinusoïdale (plafond 80) & $0{,}8699 \pm 0{,}0003$ & $0{,}7963 \pm 0{,}0008$ & 0,6908 & 0,9401 \\
