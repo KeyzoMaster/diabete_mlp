@@ -133,7 +133,7 @@ Les 15 variables transformées résultantes (4 numériques standardisées, 2 bin
 Avant d'aborder la conception des modèles, il est indispensable de fixer les critères permettant de les juger. En présence de seulement 8,82\,\% de cas positifs, l'exactitude globale ($\frac{\text{VP} + \text{VN}}{N}$) est doublement inadaptée au contexte médical :
 \begin{itemize}[leftmargin=1.5em]
     \item \textbf{Illusion statistique liée au déséquilibre} : un modèle trivial prédisant systématiquement « sain » obtient 91,18\,\% d'exactitude globale tout en manquant 100\,\% des patients diabétiques ($\text{Rappel} = 0\,\%$).
-    \item \textbf{Symétrie aveugle face à un coût clinique asymétrique} : l'exactitude globale accorde exactement le même poids aux Faux Positifs (FP) et aux Faux Négatifs (FN). Or, en santé, un Faux Positif entraîne un examen biologique de confirmation (coût et gêne modérés), tandis qu'un Faux Négatif prive un patient diabétique de prise en charge et l'expose à des complications graves (cardiovasculaires, rénales ou rétiniennes).
+    \item \textbf{Symétrie aveugle face à un coût clinique asymétrique} : l'exactitude globale accorde exactement le même poids aux faux positifs (FP) et aux faux négatifs (FN). Or, en santé, un faux positif entraîne un examen biologique de confirmation (coût et gêne modérés), tandis qu'un faux négatif prive un patient diabétique de prise en charge et l'expose à des complications graves (cardiovasculaires, rénales ou rétiniennes).
 \end{itemize}
 
 Pour pallier ces limites, les métriques suivantes sont hiérarchisées selon leur degré d'importance :
@@ -142,15 +142,15 @@ Pour pallier ces limites, les métriques suivantes sont hiérarchisées selon le
     \begin{equation}
         \text{PR-AUC} = \sum_{k} (R_k - R_{k-1}) \, P_k,
     \end{equation}
-    où $R_k$ et $P_k$ désignent le Rappel et la Précision au seuil $\tau_k$. Les Vrais Négatifs ($\text{VN}$) n'apparaissant nulle part dans cette expression, chaque Faux Positif pénalise directement $P_k$ (un modèle aléatoire n'obtient que $0{,}0882$ sur nos données), ce qui fait de la PR-AUC notre critère directeur pour comparer les architectures indépendamment d'un seuil unique.
+    où $R_k$ et $P_k$ désignent le Rappel et la Précision au seuil $\tau_k$. Les vrais négatifs ($\text{VN}$) n'apparaissant nulle part dans cette expression, chaque faux positif pénalise directement $P_k$ (un modèle aléatoire n'obtient que $0{,}0882$ sur nos données), ce qui fait de la PR-AUC notre critère directeur pour comparer les architectures indépendamment d'un seuil unique.
     \item \textbf{Critères opérationnels de décision --- Rappel, Précision et Score $F_1$ (priorité haute à seuil fixé)} : pour un seuil $\tau$ donné,
     \begin{equation}
         \text{Précision} = \frac{\text{VP}}{\text{VP} + \text{FP}}, \qquad \text{Rappel} = \frac{\text{VP}}{\text{VP} + \text{FN}}, \qquad F_1 = \frac{2 \cdot \text{Précision} \cdot \text{Rappel}}{\text{Précision} + \text{Rappel}},
     \end{equation}
-    où VP, FP, FN et VN désignent les Vrais Positifs, Faux Positifs, Faux Négatifs et Vrais Négatifs (avec $F_1 = 0$ par convention lorsque $\text{VP} = 0$). Sur le plan médical, le \textbf{Rappel} (Sensibilité) prime pour limiter les cas manqués, la \textbf{Précision} contrôle les fausses alertes, et le \textbf{score $F_1$} arbitre leur compromis lors du choix du seuil.
+    où VP, FP, FN et VN désignent les vrais positifs, faux positifs, faux négatifs et vrais négatifs (avec $F_1 = 0$ par convention lorsque $\text{VP} = 0$). Sur le plan médical, le \textbf{Rappel} (Sensibilité) prime pour limiter les cas manqués, la \textbf{Précision} contrôle les fausses alertes, et le \textbf{score $F_1$} arbitre leur compromis lors du choix du seuil.
     \item \textbf{Critères secondaires informatifs --- ROC-AUC et Exactitude globale (priorité faible)} : la \textbf{ROC-AUC} intègre la Sensibilité ($R_k$) en fonction du taux de fausse alarme $\alpha_k = 1 - S_k$ par la règle des trapèzes, à partir de $(\alpha_0, R_0) = (0, 0)$ :
     \begin{equation}
         \text{ROC-AUC} = \int_0^1 R(\alpha)\,d\alpha = \sum_{k} \frac{(\alpha_k - \alpha_{k-1}) \cdot (R_k + R_{k-1})}{2},
     \end{equation}
-    où $S_k = \text{VN}_k / (\text{VN}_k + \text{FP}_k)$ désigne la Spécificité (proportion de patients sains correctement écartés), de sorte que $\alpha_k = \text{FP}_k / (\text{FP}_k + \text{VN}_k)$ rapporte les Faux Positifs à l'ensemble des patients sains majoritaires. La ROC-AUC reste donc optimiste en contexte déséquilibré ($0{,}50$ pour un modèle aléatoire) et n'est conservée, avec l'exactitude globale, qu'à titre indicatif et jamais comme critère de sélection.
+    où $S_k = \text{VN}_k / (\text{VN}_k + \text{FP}_k)$ désigne la Spécificité (proportion de patients sains correctement écartés), de sorte que $\alpha_k = \text{FP}_k / (\text{FP}_k + \text{VN}_k)$ rapporte les faux positifs à l'ensemble des patients sains majoritaires. La ROC-AUC reste donc optimiste en contexte déséquilibré ($0{,}50$ pour un modèle aléatoire) et n'est conservée, avec l'exactitude globale, qu'à titre indicatif et jamais comme critère de sélection.
 \end{enumerate}
