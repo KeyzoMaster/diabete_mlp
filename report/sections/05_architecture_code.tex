@@ -25,7 +25,7 @@ Chaque brique technologique a été retenue par comparaison avec ses alternative
 \textbf{PyTorch sur processeur central (CPU)} & TensorFlow/Keras, classifieur neuronal de scikit-learn, PyTorch avec CUDA & Meilleur support du typage statique strict en Python~3.13 et meilleure isolation de la mutabilité que TensorFlow/Keras. Contrôle explicite de la boucle d'apprentissage, de la perte sur logits et du \textit{Weight Decay} découplé d'AdamW. Sur 1\,057 paramètres tabulaires, le CPU suffit ($\approx 1$ min) et évite plusieurs Go de bibliothèques CUDA dans le conteneur. \\
 \textbf{Streamlit} & React / Vue / HTML+JS, Gradio, Dash & Évite d'introduire une seconde pile technologique pour l'interface utilisateur ; 100\,\% Python, ergonomique pour des formulaires tabulaires et découplé par appels HTTP. \\
 \textbf{Starlette + Uvicorn} & FastAPI, Flask, Django & FastAPI repose déjà sur Starlette et Pydantic ; utiliser Starlette directement conserve un serveur HTTP asynchrone minimaliste sans surcouche superflue. Django est surdimensionné ; Flask est synchrone et sans validation intégrée. \\
-\textbf{Pydantic} & Validation manuelle, Marshmallow & Validation déclarative typée alignée sur Python~3.13, partagée entre jeu de données, interface web et API, avec réponses d'erreur HTTP~422 automatiques. \\
+\textbf{Pydantic} & Validation manuelle, Marshmallow & Validation déclarative typée alignée sur Python~3.13, partagée entre jeu de données et API, avec réponses d'erreur HTTP~422 automatiques. \\
 \textbf{Bibliothèque standard Python~3.13 + NumPy / scikit-learn} & Pandas dans l'API d'inférence & Aucune dépendance Pandas dans le conteneur d'inférence : réduction de la taille d'image et du temps de démarrage ; recours prioritaire aux modules natifs du langage. \\
 \textbf{Tests et vérificateur statique} & Vérification manuelle & Suite de tests automatisés et contrôle statique strict du typage avant toute mise en production. \\
 \bottomrule
@@ -53,9 +53,9 @@ Chaque brique technologique a été retenue par comparaison avec ses alternative
 \subsection{Principes d'ingénierie logicielle appliqués}
 \begin{itemize}[leftmargin=1.5em]
     \item \textbf{Immuabilité stricte} : toutes les configurations, métadonnées et matrices transformées sont conçues en lecture seule afin d'empêcher toute modification accidentelle en mémoire entre partitions ou entre requêtes.
-    \item \textbf{Style fonctionnel et déclaratif} : les transformations de données, métriques et permutations reposent sur des fonctions pures déterministes, isolant les effets de bord (entrées/sorties disque, réseau, mise à jour des poids).
+    \item \textbf{Style fonctionnel et déclaratif} : les transformations de données, métriques et permutations reposent sur des fonctions pures et déterministes, séparées des entrées/sorties (disque, réseau, mise à jour des poids).
     \item \textbf{Typage fort Python~3.13} : annotations de types systématiques vérifiées statiquement en mode strict sur l'ensemble du projet.
-    \item \textbf{Configuration à échec immédiat} : les paramètres d'environnement sont découpés selon le rôle (service API, client web, entraînement complet) et validés sans valeurs par défaut silencieuses : toute variable manquante ou invalide interrompt immédiatement le démarrage.
+    \item \textbf{Configuration stricte (\textit{fail-fast})} : les paramètres d'environnement sont découpés selon le rôle (service API, client web, entraînement complet) et validés sans valeurs par défaut silencieuses : toute variable manquante ou invalide interrompt immédiatement le démarrage.
 \end{itemize}
 
 \subsection{Contrat d'artefacts, validation API et interface web}
