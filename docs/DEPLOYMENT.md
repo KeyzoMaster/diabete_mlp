@@ -33,42 +33,17 @@ docker run --rm -p 8000:8000 diabete-mlp-api
 
 ## 3. Exposition publique et interface Streamlit
 
-1. **Exposer l'API conteneurisée** :
-   - En test ponctuel via un tunnel `ngrok` (`ngrok http 8000`),
-   - Ou en hébergement continu sur un VPS ou une plateforme *cloud* (par exemple Google Cloud Run).
-2. **Connecter l'interface Streamlit** ([`app/streamlit_app.py`](../app/streamlit_app.py)) à l'URL publique de l'API :
+1. **Exposer l'API conteneurisée** via un tunnel `ngrok` (`ngrok http 8000`), un VPS ou une plateforme *cloud*.
+2. **Connecter l'interface Streamlit** ([`app/streamlit_app.py`](../app/streamlit_app.py)) à l'URL de l'API :
    ```bash
-   DIABETE_API_URL=https://diabete-vere.onrender.com PYTHONPATH=src streamlit run app/streamlit_app.py
+   DIABETE_API_URL=https://<url-api> PYTHONPATH=src streamlit run app/streamlit_app.py
    ```
-3. **Déploiements en ligne** :
-   - **API REST** : [https://diabete-vere.onrender.com](https://diabete-vere.onrender.com) *(sur instance gratuite Render, prévoir `DIABETE_API_TIMEOUT=60.0` ou un appel préalable à `/health` lors du démarrage à froid)*.
-   - **Interface web** : [Streamlit Community Cloud](https://appapppy-jpawkkvhuo9ejcnmurcko8.streamlit.app/) *(installe uniquement [`app/requirements.txt`](../app/requirements.txt), sans PyTorch ni Uvicorn)*.
+   *(Pour un déploiement sur Streamlit Community Cloud, [`app/requirements.txt`](../app/requirements.txt) fournit les dépendances allégées sans PyTorch ni Uvicorn.)*
 
 ---
 
-## 4. Points d'accès de l'API et vérification de cohérence
+## 4. Points d'accès de l'API et cohérence
 
-### Disponibilité et métadonnées (`GET /health`)
-Retourne `"status": "ok"`, le seuil de décision calibré (`0.3516...`) ainsi que les métriques de référence mesurées sur l'ensemble de test.
-
-### Inférence validée (`POST /predict`)
-Attend un corps JSON décrivant un profil patient, par exemple :
-
-```json
-{
-  "gender": "Female",
-  "age": 58,
-  "hypertension": 1,
-  "heart_disease": 0,
-  "smoking_history": "never",
-  "bmi": 31.5,
-  "HbA1c_level": 7.2,
-  "blood_glucose_level": 185
-}
-```
-
-- **Entrée valide** : retourne `prediction` (`0` ou `1`), `label`, `probability`, `threshold` et `zscores`.
-- **Entrée hors bornes** (ex. `age` négatif ou modalité inconnue) : retourne une erreur de validation structurée **HTTP 422**.
-
-### Cohérence Notebook ↔ API
-En soumettant un même profil patient dans [`notebooks/diabete_mlp.ipynb`](../notebooks/diabete_mlp.ipynb) et depuis l'interface Streamlit (ou via `POST /predict`), les deux chemins exécutent exactement [`transform_inputs`](../src/diabete_mlp/preprocessing.py) et [`predict_probabilities`](../src/diabete_mlp/model.py) sur les mêmes artefacts [`models/`](../models/), garantissant des probabilités identiques à la précision flottante près (`|p_notebook - p_API| < 10⁻⁶`).
+- **`GET /health`** : retourne l'état du service (`"status": "ok"`), le seuil calibré et les métriques de référence sur Test.
+- **`POST /predict`** : valide le profil patient JSON via Pydantic (`HTTP 422` si hors bornes) et retourne `prediction`, `label`, `probability`, `threshold` et `zscores`.
+- **Cohérence Notebook ↔ API** : l'API et [`notebooks/diabete_mlp.ipynb`](../notebooks/diabete_mlp.ipynb) partagent exactement [`transform_inputs`](../src/diabete_mlp/preprocessing.py), [`predict_probabilities`](../src/diabete_mlp/model.py) et [`models/`](../models/), garantissant une probabilité identique (`|p_notebook - p_API| < 10⁻⁶`).
